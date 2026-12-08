@@ -106,130 +106,130 @@ export const logOut = async (req, res) => {
 }
 
 
-// ==================== UPDATE USER PAYMENT ====================
+// UPDATE USER PAYMENT
 
-// export const updateUserPayment = async (req, res) => {
-//     try {
-//         // Get the plan, credits to add, and user ID from the request.
-//         const { plan, credits, userId } = req.body
+export const updateUserPayment = async (req, res) => {
+    try {
+        // Get the plan, credits to add, and user ID from the request.
+        const { plan, credits, userId } = req.body
 
-//         // Find the user in MongoDB using their ID.
-//         const user = await User.findById(userId)
+        // Find the user in MongoDB using their ID.
+        const user = await User.findById(userId)
 
-//         // If the user does not exist, return a 404 error.
-//         if (!user) {
-//             return res.status(404).json({ message: "User not found" })
-//         }
+        // If the user does not exist, return a 404 error.
+        if (!user) {
+            return res.status(404).json({ message: "User not found" })
+        }
 
-//         // Update the user's subscription plan.
-//         user.plan = plan
+        // Update the user's subscription plan.
+        user.plan = plan
 
-//         // Add the purchased credits to the existing balance.
-//         user.credits += credits
+        // Add the purchased credits to the existing balance.
+        user.credits += credits
 
-//         // Update the total accumulated credits.
-//         user.totalCredits += credits
+        // Update the total accumulated credits.
+        user.totalCredits += credits
 
-//         // Set the plan expiry date to 30 days from now.
-//         user.planExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+        // Set the plan expiry date to 30 days from now.
+        user.planExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
 
-//         // Save the updated user information in MongoDB.
-//         await user.save()
+        // Save the updated user information in MongoDB.
+        await user.save()
 
-//         // Retrieve the user's session ID from Redis.
-//         const sessionId = await redis.get(`user-session-${user?._id}`)
+        // Retrieve the user's session ID from Redis.
+        const sessionId = await redis.get(`user-session-${user?._id}`)
 
-//         // Print the session ID in the terminal for debugging.
-//         console.log("sessionId", sessionId)
+        // Print the session ID in the terminal for debugging.
+        console.log("sessionId", sessionId)
 
-//         // Update the cached session with the latest user information.
-//         await redis.set(`session-${sessionId}`, JSON.stringify({
-//             userId: user._id,                 // MongoDB user ID.
-//             name: user.name,                  // User's name.
-//             email: user.email,                // User's email.
-//             avatar: user.avatar,              // Profile picture.
-//             plan: user.plan,                  // Updated plan.
-//             credits: user.credits,             // Updated credit balance.
-//             totalCredits: user.totalCredits,   // Updated total credits.
-//             planExpiresAt: user.planExpiresAt  // Updated expiry date.
-//         }), "EX", 7 * 24 * 60 * 60)
+        // Update the cached session with the latest user information.
+        await redis.set(`session-${sessionId}`, JSON.stringify({
+            userId: user._id,                 // MongoDB user ID.
+            name: user.name,                  // User's name.
+            email: user.email,                // User's email.
+            avatar: user.avatar,              // Profile picture.
+            plan: user.plan,                  // Updated plan.
+            credits: user.credits,             // Updated credit balance.
+            totalCredits: user.totalCredits,   // Updated total credits.
+            planExpiresAt: user.planExpiresAt  // Updated expiry date.
+        }), "EX", 7 * 24 * 60 * 60)
 
-//         // Tell the frontend the update succeeded.
-//         return res.status(200).json({ success: true })
+        // Tell the frontend the update succeeded.
+        return res.status(200).json({ success: true })
 
-//     } catch (error) {
-//         // Return an error if the payment update fails.
-//         return res.status(500).json({ message: `update user payment error ${error}` })
-//     }
-// }
+    } catch (error) {
+        // Return an error if the payment update fails.
+        return res.status(500).json({ message: `update user payment error ${error}` })
+    }
+}
 
 
-// // ==================== DEDUCT CREDITS ====================
+// ==================== DEDUCT CREDITS ====================
 
-// export const deductCredits = async (req, res) => {
-//     try {
-//         // Get the user's ID and the AI agent they want to use.
-//         const { userId, agent } = req.body
+export const deductCredits = async (req, res) => {
+    try {
+        // Get the user's ID and the AI agent they want to use.
+        const { userId, agent } = req.body
 
-//         // Define the credit cost for each agent.
-//         const COST = {
-//             chat: 1,    // Chat costs 1 credit.
-//             search: 5,  // Search costs 5 credits.
-//             coding: 10, // Coding costs 10 credits.
-//             pdf: 10,    // PDF processing costs 10 credits.
-//             ppt: 10,    // Presentation generation costs 10 credits.
-//             vision: 10  // Vision processing costs 10 credits.
-//         };
+        // Define the credit cost for each agent.
+        const COST = {
+            chat: 1,    // Chat costs 1 credit.
+            search: 5,  // Search costs 5 credits.
+            coding: 10, // Coding costs 10 credits.
+            pdf: 10,    // PDF processing costs 10 credits.
+            ppt: 10,    // Presentation generation costs 10 credits.
+            vision: 10  // Vision processing costs 10 credits.
+        };
 
-//         // Find the user in MongoDB.
-//         const user = await User.findById(userId)
+        // Find the user in MongoDB.
+        const user = await User.findById(userId)
 
-//         // If the user does not exist, return an error.
-//         if (!user) {
-//             return res.status(400).json({ message: "user not found" })
-//         }
+        // If the user does not exist, return an error.
+        if (!user) {
+            return res.status(400).json({ message: "user not found" })
+        }
 
-//         // Get the cost for this agent.
-//         // If the agent is not listed, default to 1 credit.
-//         const requiredCredits = COST[agent] || 1
+        // Get the cost for this agent.
+        // If the agent is not listed, default to 1 credit.
+        const requiredCredits = COST[agent] || 1
 
-//         // Check whether the user has enough credits.
-//         if (user.credits < requiredCredits) {
-//             return res.status(400).json({ message: "Not enough credits." })
-//         }
+        // Check whether the user has enough credits.
+        if (user.credits < requiredCredits) {
+            return res.status(400).json({ message: "Not enough credits." })
+        }
 
-//         // Subtract the required credits from the user's balance.
-//         user.credits -= requiredCredits
+        // Subtract the required credits from the user's balance.
+        user.credits -= requiredCredits
 
-//         // Save the updated balance in MongoDB.
-//         await user.save()
+        // Save the updated balance in MongoDB.
+        await user.save()
 
-//         // Get the user's session ID from Redis.
-//         const sessionId = await redis.get(`user-session-${user?._id}`)
+        // Get the user's session ID from Redis.
+        const sessionId = await redis.get(`user-session-${user?._id}`)
 
-//         // Print the session ID for debugging.
-//         console.log("sessionId", sessionId)
+        // Print the session ID for debugging.
+        console.log("sessionId", sessionId)
 
-//         // Update the cached session with the remaining credits.
-//         await redis.set(`session-${sessionId}`, JSON.stringify({
-//             userId: user._id,                 // MongoDB user ID.
-//             name: user.name,                  // User's name.
-//             email: user.email,                // User's email.
-//             avatar: user.avatar,              // Profile picture.
-//             plan: user.plan,                  // Current subscription plan.
-//             credits: user.credits,             // Remaining credits.
-//             totalCredits: user.totalCredits,   // Total accumulated credits.
-//             planExpiresAt: user.planExpiresAt  // Plan expiry date.
-//         }), "EX", 7 * 24 * 60 * 60)
+        // Update the cached session with the remaining credits.
+        await redis.set(`session-${sessionId}`, JSON.stringify({
+            userId: user._id,                 // MongoDB user ID.
+            name: user.name,                  // User's name.
+            email: user.email,                // User's email.
+            avatar: user.avatar,              // Profile picture.
+            plan: user.plan,                  // Current subscription plan.
+            credits: user.credits,             // Remaining credits.
+            totalCredits: user.totalCredits,   // Total accumulated credits.
+            planExpiresAt: user.planExpiresAt  // Plan expiry date.
+        }), "EX", 7 * 24 * 60 * 60)
 
-//         // Return success and the remaining credit balance.
-//         return res.status(200).json({
-//             success: true,
-//             credits: user.credits
-//         })
+        // Return success and the remaining credit balance.
+        return res.status(200).json({
+            success: true,
+            credits: user.credits
+        })
 
-//     } catch (error) {
-//         // Return an error if credit deduction fails.
-//         return res.status(500).json({ message: `deduct credits error ${error}` })
-//     }
-// }
+    } catch (error) {
+        // Return an error if credit deduction fails.
+        return res.status(500).json({ message: `deduct credits error ${error}` })
+    }
+}

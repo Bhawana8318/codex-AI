@@ -25,6 +25,8 @@
     "mongoose": "^9.12.2",
     "multer": "^2.5.0",
     "nodemon": "^3.1.14",
+    "pdfkit": "^0.21.0",
+    "pptxgenjs": "^4.0.1",
     "react-syntax-highlighter": "^16.1.2"
   }
 }
